@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserMapper">
+    <insert id="register">
+        insert into `user` (username,password,role)
+        values (#{username},#{password},'user')
+    </insert>
+    <select id="selectuse" resultType="com.example.entity.User">
+        select * from user where username = #{username}
+    </select>
+    <update id="update" parameterType="com.example.entity.User">
+        update `user` set username=#{username},password=#{password},avatar=#{avatar},name=#{name},school=#{school},phone=#{phone},money=#{money}
+        where id=#{id}
+    </update>
+    <select id="selectid" resultType="com.example.entity.User">
+        select * from user where id = #{id}
+    </select>
+    <update id="setAdmin">
+        update `user` set role = 'admin' where id = #{id}
+    </update>
+</mapper>

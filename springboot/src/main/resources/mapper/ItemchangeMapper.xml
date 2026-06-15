@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ItemchangeMapper">
+    <insert id="add">
+        insert into `itemchange` (class2,title2,description,price,newold,location,phone,image,seller_id)
+        values (#{class2},#{title2},#{description},#{price},#{newold},#{location},#{phone},#{image},#{sellerId})
+    </insert>
+    <select id="selectAll" resultType="com.example.entity.Itemchange">
+        select * from itemchange
+        <where>
+            <if test="title2 != null">title2 like concat('%',#{title2},'%')</if>
+        </where>
+        order by id desc
+    </select>
+    
+    <!-- 分页查询（支持多条件筛选） -->
+    <select id="selectPage" resultType="com.example.entity.Itemchange">
+        select * from itemchange
+        <where>
+            buyer_id IS NULL
+            <if test="title2 != null and title2 != ''">and title2 like concat('%',#{title2},'%')</if>
+            <if test="class2 != null and class2 != ''">and class2 = #{class2}</if>
+            <if test="minPrice != null and minPrice &gt; 0">and price &gt;= #{minPrice}</if>
+            <if test="maxPrice != null and maxPrice &gt; 0">and price &lt;= #{maxPrice}</if>
+            <if test="newold != null and newold != ''">and newold = #{newold}</if>
+            <if test="location != null and location != ''">and location = #{location}</if>
+        </where>
+        order by id desc
+        limit #{offset}, #{pageSize}
+    </select>
+    
+    <!-- 统计总数（支持多条件筛选） -->
+    <select id="selectCount" resultType="int">
+        select count(*) from itemchange
+        <where>
+            buyer_id IS NULL
+            <if test="title2 != null and title2 != ''">and title2 like concat('%',#{title2},'%')</if>
+            <if test="class2 != null and class2 != ''">and class2 = #{class2}</if>
+            <if test="minPrice != null and minPrice &gt; 0">and price &gt;= #{minPrice}</if>
+            <if test="maxPrice != null and maxPrice &gt; 0">and price &lt;= #{maxPrice}</if>
+            <if test="newold != null and newold != ''">and newold = #{newold}</if>
+            <if test="location != null and location != ''">and location = #{location}</if>
+        </where>
+    </select>
+
+    <!-- 查询我卖出的商品（分页） -->
+    <select id="selectMySellPage" resultType="com.example.entity.Itemchange">
+        select * from itemchange
+        where seller_id = #{sellerId}
+        order by id desc
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <!-- 查询我卖出的商品总数 -->
+    <select id="selectMySellCount" resultType="int">
+        select count(*) from itemchange
+        where seller_id = #{sellerId}
+    </select>
+
+    <!-- 查询我购买的商品（分页） -->
+    <select id="selectMyBuyPage" resultType="com.example.entity.Itemchange">
+        select * from itemchange
+        where buyer_id = #{buyerId}
+        order by id desc
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <!-- 查询我购买的商品总数 -->
+    <select id="selectMyBuyCount" resultType="int">
+        select count(*) from itemchange
+        where buyer_id = #{buyerId}
+    </select>
+
+    <!-- 根据ID查询商品 -->
+    <select id="selectById" resultType="com.example.entity.Itemchange">
+        select * from itemchange where id = #{id}
+    </select>
+
+    <!-- 更新商品的买家ID和面取码 -->
+    <update id="updateBuyer">
+        update itemchange set buyer_id = #{buyerId}, pickup_code = #{pickupCode} where id = #{itemId}
+    </update>
+
+    <!-- 取消订单，退还余额 -->
+    <update id="cancelOrder">
+        update itemchange set buyer_id = NULL, pickup_code = NULL, transaction_status = 0 where id = #{itemId}
+    </update>
+
+    <!-- 完成交易 -->
+    <update id="completeTransaction">
+        update itemchange set transaction_status = 1 where id = #{itemId}
+    </update>
+
+    <!-- 查询交易中的商品（已售出但未完成） -->
+    <select id="selectTransactionPage" resultType="com.example.entity.Itemchange">
+        select * from itemchange
+        where seller_id = #{sellerId} and buyer_id IS NOT NULL and transaction_status = 0
+        order by id desc
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <!-- 查询交易中的商品总数 -->
+    <select id="selectTransactionCount" resultType="int">
+        select count(*) from itemchange
+        where seller_id = #{sellerId} and buyer_id IS NOT NULL and transaction_status = 0
+    </select>
+
+    <!-- 根据ID删除商品 -->
+    <delete id="deleteById">
+        delete from itemchange where id = #{id}
+    </delete>
+</mapper>

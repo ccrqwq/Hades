@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.WantProviderMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO want_provider (want_id, provider_user_id, description, status)
+        VALUES (#{wantId}, #{providerUserId}, #{description}, 0)
+    </insert>
+
+    <select id="selectByWantId" resultType="com.example.entity.WantProvider">
+        SELECT wp.*, u.username as providerName, u.avatar as providerAvatar, u.phone as providerPhone, u.school as providerSchool
+        FROM want_provider wp
+        LEFT JOIN user u ON wp.provider_user_id = u.id
+        WHERE wp.want_id = #{wantId}
+        ORDER BY wp.create_time ASC
+    </select>
+
+    <select id="selectByProviderUserId" resultType="com.example.entity.WantProvider">
+        SELECT wp.*, 
+               u.username as providerName, u.avatar as providerAvatar, u.phone as providerPhone, u.school as providerSchool,
+               w.description as wantDescription,
+               wu.username as wantUserName, wu.avatar as wantUserAvatar, wu.phone as wantUserPhone, wu.school as wantUserSchool
+        FROM want_provider wp
+        LEFT JOIN user u ON wp.provider_user_id = u.id
+        LEFT JOIN want w ON wp.want_id = w.id
+        LEFT JOIN user wu ON w.user_id = wu.id
+        WHERE wp.provider_user_id = #{providerUserId}
+        ORDER BY wp.create_time DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE want_provider SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM want_provider WHERE id = #{id}
+    </delete>
+</mapper>

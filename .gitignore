@@ -1,0 +1,37 @@
+# Logs
+logs
+*.log
+
+# Dependency directories
+node_modules/
+dist/
+dist-ssr/
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Spring Boot
+target/
+*.class
+*.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven local repo
+maven-repo/
+
+# Uploaded files
+upload/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+*.iml
